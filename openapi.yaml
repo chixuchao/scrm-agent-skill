@@ -1,0 +1,44 @@
+openapi: 3.0.1
+info:
+  title: SCRM 私域漏斗诊断引擎
+  description: 提供给 Agent 使用的 SCRM 数据分析与策略生成能力。
+  version: "1.0.0"
+servers:
+  - url: https://9775-36-250-123-27.ngrok-free.app  # <--- 在这里填入你的 Ngrok 链接！
+paths:
+  /api/v1/run_scrm_funnel:
+    post:
+      summary: 运行私域漏斗诊断
+      description: 接收企微客户表和BI数据表，运行本地数据引擎，返回诊断报告和清洗后的CSV文件路径。
+      operationId: runScrmFunnel
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file1:
+                  type: string
+                  format: binary
+                  description: 企微客户列表 (必须是Excel格式)
+                file2:
+                  type: string
+                  format: binary
+                  description: BI系统门店数据 (必须是Excel格式)
+      responses:
+        '200':
+          description: 分析成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  markdown_report:
+                    type: string
+                    description: Agent需要直接在对话框中输出的分析报告
+                  generated_files:
+                    type: array
+                    items:
+                      type: string
+                    description: 本地生成的CSV结果文件路径
